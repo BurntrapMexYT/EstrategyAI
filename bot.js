@@ -1,6 +1,6 @@
 import "dotenv/config";
 import { Client, GatewayIntentBits } from "discord.js";
-import ollama from "ollama";
+import Groq from "groq-sdk";
 
 const client = new Client({
   intents: [
@@ -36,15 +36,15 @@ Usas lenguaje coloquial, y usas palabras como "pendejo", "idiota", "imbécil", "
 
 async function askAI(question) {
   try {
-    const response = await ollama.chat({
-      model: "llama3.2:1b",
+    const response = await groq.chat.completions.create({
+      model: "llama3-8b-8192",
       messages: [
         { role: "system", content: systemPrompt },
         { role: "user", content: question }
       ]
     });
 
-    return response.message.content;
+    return response.choices[0].message.content;
   } catch (err) {
     console.error(err);
     return "Error al consultar la IA.";
@@ -109,6 +109,10 @@ client.on("interactionCreate", async (interaction) => {
   console.error("SLASH COMMAND ERROR:", err);
   return interaction.editReply("Error ejecutando comando.");
 }
+});
+
+const groq = new Groq({
+  apiKey: process.env.GROQ_API_KEY
 });
 
 client.login(process.env.DISCORD_TOKEN);
